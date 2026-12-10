@@ -41,7 +41,6 @@ export default function App() {
   }
 
   function handleAllow() {
-    // combine photo + frame, upload to cloud, then email the link
     var canvas = document.createElement('canvas')
     var photoImg = new Image()
     var frameImg = new Image()

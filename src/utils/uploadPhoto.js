@@ -1,29 +1,22 @@
-import { createClient } from '@supabase/supabase-js'
-
-var supabase = createClient(
-  'https://uxobsvewgpviqpsejydw.supabase.co',
-  'sb_publishable_tKJA4jSAbFQIknq_icKU_A_BOst5UJS'
-)
+var API_KEY = '6ddd98567c54ec557930bf1928ec222b'
 
 export default function uploadPhoto(photoData) {
-  var byteString = atob(photoData.split(',')[1])
-  var mimeType = photoData.split(',')[0].split(':')[1].split(';')[0]
-  var bytes = new Uint8Array(byteString.length)
-  for (var i = 0; i < byteString.length; i++) {
-    bytes[i] = byteString.charCodeAt(i)
-  }
-  var file = new Blob([bytes], { type: mimeType })
-  var fileName = 'USACE_Selfie_' + Date.now() + '.jpg'
+  var base64 = photoData.split(',')[1]
+  var form = new FormData()
+  form.append('key', API_KEY)
+  form.append('image', base64)
+  form.append('name', 'USACE_Selfie_' + Date.now())
 
-  return supabase.storage
-    .from('photos')
-    .upload(fileName, file, { contentType: mimeType })
+  return fetch('https://api.imgbb.com/1/upload', {
+    method: 'POST',
+    body: form
+  })
+    .then(function (response) { return response.json() })
     .then(function (result) {
-      if (result.error) {
-        console.log('Upload error:', result.error)
-        return null
+      if (result.success) {
+        return result.data.url
       }
-      var url = supabase.storage.from('photos').getPublicUrl(fileName)
-      return url.data.publicUrl
+      console.log('Upload error:', result)
+      return null
     })
 }
